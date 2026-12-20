@@ -23,6 +23,7 @@ Gói free: Render "ngủ" sau 15 phút không ai dùng, lần mở đầu chờ 
 
 ```bash
 npm ci
-DATABASE_URL=postgres://... GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=... node server.js   # http://localhost:3000
+neon env pull   # (đã liên kết Neon qua `neon init`) ghi DATABASE_URL vào .env.local
+GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=... node --env-file=.env.local server.js   # http://localhost:3000
 DATABASE_URL=postgres://... node --test   # test, dùng DB thử (sẽ xoá sạch bảng)
 ```
