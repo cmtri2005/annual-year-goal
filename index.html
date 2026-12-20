@@ -39,11 +39,12 @@ main{color:#2b2a28;margin:0 20px 20px;background:var(--card);border:1px solid va
 /* lịch */
 #cal{overflow-x:auto}
 .grid{min-width:1100px}
-.row{display:grid;grid-template-columns:40px repeat(37,minmax(0,1fr));gap:2px;margin-bottom:6px}
+.row{display:grid;grid-template-columns:40px repeat(31,minmax(0,1fr));gap:2px;margin-bottom:6px}
 .row.head div{font-size:10px;text-align:center;color:var(--muted)}
 .mlabel{font-size:16px;align-self:center}
 .cell{min-height:58px;border:1px solid var(--line);border-radius:6px;padding:2px 3px;background:#fff;color:#2b2a28;cursor:pointer;user-select:none;overflow:hidden;position:relative}
 .cell.we{background:var(--wk)}
+.none{border-radius:6px;background:repeating-linear-gradient(45deg,transparent 0 5px,var(--line) 5px 6px)}
 .cell.today{outline:2px solid var(--accent)}
 .cell.sel{background:color-mix(in srgb,var(--accent) 30%,#fff)}
 .cell .n{font-size:10px;color:var(--muted)}
@@ -356,32 +357,33 @@ async function upload(file, max) {
 function renderCal() {
   const y = S.year, tk = todayKey(), info = yearInfo(y), due = {};
   for (const g of S.goals) if (g.due) (due[g.due] ??= []).push(g);
-  const head = h('div', { className: 'row head' }, h('div'), Array.from({ length: 37 }, (_, c) => h('div', { textContent: WD[c % 7] })));
+  const head = h('div', { className: 'row head' }, h('div'), Array.from({ length: 31 }, (_, c) => h('div', { textContent: c + 1 })));
   const grid = h('div', { className: 'grid' }, head);
   for (let m = 0; m < 12; m++) {
-    const off = (new Date(y, m, 1).getDay() + 6) % 7; // thứ 2 = cột đầu
+    const off = (new Date(y, m, 1).getDay() + 6) % 7; // thứ của ngày 1, 0 = T2
     const n = new Date(y, m + 1, 0).getDate();
     const row = h('div', { className: 'row' }, h('div', { className: 'mlabel', textContent: 'T' + (m + 1) }));
     for (let d = 1; d <= n; d++) {
       const k = key(y, m, d), e = S.days[k] || {}, wd = (off + d - 1) % 7, li = info[k];
       row.append(h('div', {
         className: 'cell' + (wd > 4 ? ' we' : '') + (k === tk ? ' today' : '') + (li.off ? ' off' : li.hol ? ' hl' : ''),
-        style: `grid-column:${off + d + 1};grid-row:1`, 'data-k': k,
+        style: `grid-column:${d + 1};grid-row:1`, 'data-k': k,
         title: `${fmtDate(k)} · ${li.lunar} âm lịch${li.hol ? '\n' + li.hol : ''}`,
       },
         e.emoji && h('div', { className: 'e', textContent: e.emoji }),
-        h('div', { className: 'n', textContent: d }),
+        h('div', { className: 'n', textContent: WD[wd] }),
         li.hol && h('div', { className: 'hol', textContent: `${li.icon} ${li.hol}` }),
         (due[k] || []).map(g => h('div', { className: 'g' + (g.done ? ' done' : ''), textContent: '🎯 ' + g.text })),
         e.note && h('div', { className: 't', textContent: e.note }),
         e.journal && h('div', { className: 'j', title: 'Có nhật ký' })));
     }
+    for (let d = n + 1; d <= 31; d++) row.append(h('div', { className: 'none', style: `grid-column:${d + 1};grid-row:1` }));
     const first = key(y, m, 1), last = key(y, m, n);
     S.timelines.filter(t => t.start <= last && t.end >= first).forEach((t, i) => {
       const s = t.start < first ? 1 : +t.start.slice(8), e = t.end > last ? n : +t.end.slice(8);
       row.append(h('div', {
         className: 'seg', textContent: t.label, title: `${t.label}: ${t.start} → ${t.end}`,
-        style: `grid-column:${off + s + 1}/${off + e + 2};grid-row:${i + 2};background:${t.color}`,
+        style: `grid-column:${s + 1}/${e + 2};grid-row:${i + 2};background:${t.color}`,
         onclick: () => editTimeline(t),
       }));
     });
