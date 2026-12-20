@@ -24,7 +24,9 @@ header h1 input::-webkit-inner-spin-button{display:none}
 .sw input,#fg{width:28px;height:22px;padding:0;border:1px solid rgba(0,0,0,.18);border-radius:6px;background:none;cursor:pointer}
 button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:#2b2a28;border-radius:8px;padding:6px 12px;cursor:pointer}
 button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-input[type=text],input[type=password],input[type=date],select,textarea{font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;color:#2b2a28;width:100%}
+input[type=text],input[type=password],input[type=date],select,textarea{font:inherit;font-weight:500;border:2px solid #1f1e1c;border-radius:10px;padding:7px 10px;background:#fff;color:#1f1e1c;width:100%;outline:0}
+:is(input,textarea)::placeholder{color:#8a857c;font-weight:600}
+:is(input[type=text],input[type=password],input[type=date],select,textarea):focus{box-shadow:0 0 0 2px #fff,0 0 0 4px #1f1e1c}
 nav{display:flex;gap:4px;padding:0 20px}
 nav button{border-radius:8px 8px 0 0;border-bottom:0}
 nav button[aria-selected=true]{background:var(--fg);color:var(--bg)}
@@ -49,6 +51,9 @@ main{color:#2b2a28;margin:0 20px 20px;background:var(--card);border:1px solid va
 .cell .t{font-size:10px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .cell .hol{font-size:9px;line-height:1.15;word-break:break-word;font-weight:600;color:var(--accent);margin-bottom:1px}
 .cell.off .n{color:#d03a2f;font-weight:600}
+.cell.hl{background:#fff6dc}
+.cell.off{background:#fde8e4;border-color:#f0b4a8}
+.cell.hl.sel,.cell.off.sel{background:color-mix(in srgb,var(--accent) 30%,#fff)}
 .cell .g{font-size:9px;line-height:1.15;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 .cell .g.done{text-decoration:line-through;opacity:.5}
 .cell .j{position:absolute;bottom:3px;right:3px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
@@ -80,13 +85,16 @@ progress{width:100%;height:10px;accent-color:var(--accent)}
 .mood{font-family:system-ui;font-size:12px;font-weight:400;color:var(--muted);margin-left:6px}
 
 /* dialog */
-dialog{border:0;border-radius:14px;padding:20px;width:min(520px,94vw);background:#fffdf9;color:#2b2a28}
+dialog{border:2px solid #1f1e1c;border-radius:14px;padding:20px;width:min(520px,94vw);background:#fffdf9;color:#2b2a28}
 dialog::backdrop{background:rgba(0,0,0,.35)}
 dialog h2{margin-bottom:12px;font-size:20px}
 dialog label{display:block;font-size:12px;color:#8a857c;margin:10px 0 3px}
-dialog textarea{min-height:140px;resize:vertical}
+dialog textarea{min-height:140px;resize:vertical;background:#ffe15a;font-size:16px;font-weight:600}
+dialog .actions button{border:2px solid #1f1e1c;background:#fff;font-weight:700}
+dialog .actions button.primary{background:#1f1e1c;color:#fff}
 .stickers{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
-.stickers button{padding:2px 6px;font-size:16px}
+.stickers button{width:38px;height:38px;padding:0;font-size:18px;border-radius:8px;background:#fff}
+.stickers button:hover{border-color:#1f1e1c}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 .actions .left{margin-right:auto}
@@ -357,13 +365,13 @@ function renderCal() {
     for (let d = 1; d <= n; d++) {
       const k = key(y, m, d), e = S.days[k] || {}, wd = (off + d - 1) % 7, li = info[k];
       row.append(h('div', {
-        className: 'cell' + (wd > 4 ? ' we' : '') + (k === tk ? ' today' : '') + (li.off ? ' off' : ''),
+        className: 'cell' + (wd > 4 ? ' we' : '') + (k === tk ? ' today' : '') + (li.off ? ' off' : li.hol ? ' hl' : ''),
         style: `grid-column:${off + d + 1};grid-row:1`, 'data-k': k,
         title: `${fmtDate(k)} · ${li.lunar} âm lịch${li.hol ? '\n' + li.hol : ''}`,
       },
         e.emoji && h('div', { className: 'e', textContent: e.emoji }),
         h('div', { className: 'n', textContent: d }),
-        li.hol && h('div', { className: 'hol', textContent: li.hol }),
+        li.hol && h('div', { className: 'hol', textContent: `${li.icon} ${li.hol}` }),
         (due[k] || []).map(g => h('div', { className: 'g' + (g.done ? ' done' : ''), textContent: '🎯 ' + g.text })),
         e.note && h('div', { className: 't', textContent: e.note }),
         e.journal && h('div', { className: 'j', title: 'Có nhật ký' })));

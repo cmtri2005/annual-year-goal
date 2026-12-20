@@ -70,27 +70,28 @@ function solarToLunar(dd, mm, yy) {
   return [dayNumber - monthStart + 1, month, lunarYear, leap];
 }
 
-// [tên, nghỉ lễ?]
+// [tên, nghỉ lễ?, icon]
 const SOLAR_HOLIDAYS = {
-  '01-01': ['Tết Dương lịch', true], '02-03': ['Thành lập Đảng'], '02-14': ['Valentine'],
-  '03-08': ['Quốc tế Phụ nữ'], '03-26': ['Thành lập Đoàn'], '04-30': ['Giải phóng miền Nam', true],
-  '05-01': ['Quốc tế Lao động', true], '05-19': ['Sinh nhật Bác Hồ'], '06-01': ['Quốc tế Thiếu nhi'],
-  '06-28': ['Gia đình Việt Nam'], '07-27': ['Thương binh Liệt sĩ'], '09-02': ['Quốc khánh', true],
-  '10-20': ['Phụ nữ Việt Nam'], '11-20': ['Nhà giáo Việt Nam'], '12-24': ['Giáng sinh'],
+  '01-01': ['Tết Dương lịch', true, '🎆'], '02-03': ['Thành lập Đảng', false, '🚩'], '02-14': ['Valentine', false, '💝'],
+  '03-08': ['Quốc tế Phụ nữ', false, '💐'], '03-26': ['Thành lập Đoàn', false, '🌱'], '04-30': ['Giải phóng miền Nam', true, '⭐'],
+  '05-01': ['Quốc tế Lao động', true, '🔨'], '05-19': ['Sinh nhật Bác Hồ', false, '🌸'], '06-01': ['Quốc tế Thiếu nhi', false, '🎈'],
+  '06-28': ['Gia đình Việt Nam', false, '🏠'], '07-27': ['Thương binh Liệt sĩ', false, '🕯️'], '09-02': ['Quốc khánh', true, '⭐'],
+  '10-20': ['Phụ nữ Việt Nam', false, '🌹'], '11-20': ['Nhà giáo Việt Nam', false, '📚'], '12-24': ['Giáng sinh', false, '🎄'],
 };
 const LUNAR_HOLIDAYS = {
-  '1-1': ['Tết Nguyên Đán', true], '1-2': ['Mùng 2 Tết', true], '1-3': ['Mùng 3 Tết', true],
-  '1-15': ['Rằm tháng Giêng'], '3-10': ['Giỗ Tổ Hùng Vương', true], '4-15': ['Phật Đản'],
-  '5-5': ['Tết Đoan Ngọ'], '7-15': ['Vu Lan'], '8-15': ['Tết Trung Thu'], '12-23': ['Ông Công Ông Táo'],
+  '1-1': ['Tết Nguyên Đán', true, '🧧'], '1-2': ['Mùng 2 Tết', true, '🧧'], '1-3': ['Mùng 3 Tết', true, '🧧'],
+  '1-15': ['Rằm tháng Giêng', false, '🌕'], '3-10': ['Giỗ Tổ Hùng Vương', true, '🥁'], '4-15': ['Phật Đản', false, '🙏'],
+  '5-5': ['Tết Đoan Ngọ', false, '🍑'], '7-15': ['Vu Lan', false, '🌹'], '8-15': ['Tết Trung Thu', false, '🏮'], '12-23': ['Ông Công Ông Táo', false, '🐟'],
 };
 
-function addHoliday(day, h) { // trùng ngày thì ghép tên
+function addHoliday(day, h) { // trùng ngày thì ghép tên, giữ icon đầu tiên
   if (!h) return;
   day.hol = day.hol ? `${day.hol} · ${h[0]}` : h[0];
   day.off = day.off || !!h[1];
+  day.icon = day.icon || h[2];
 }
 
-// { 'YYYY-MM-DD': { lunar: 'd/m', hol?: tên, off?: nghỉ } } cho cả năm, có cache.
+// { 'YYYY-MM-DD': { lunar: 'd/m', hol?: tên, off?: nghỉ, icon? } } cho cả năm, có cache.
 const _yearCache = {};
 function yearInfo(y) {
   if (_yearCache[y]) return _yearCache[y];
@@ -103,7 +104,7 @@ function yearInfo(y) {
     addHoliday(out[k], SOLAR_HOLIDAYS[`${p(m)}-${p(dd)}`]);
     if (lm === 1 && ld === 1 && !leap) { // ngày trước mùng 1 Tết
       const prev = new Date(t - 864e5);
-      addHoliday(out[`${y}-${p(prev.getUTCMonth() + 1)}-${p(prev.getUTCDate())}`], ['Giao thừa', true]);
+      addHoliday(out[`${y}-${p(prev.getUTCMonth() + 1)}-${p(prev.getUTCDate())}`], ['Giao thừa', true, '🎇']);
     }
   }
   return (_yearCache[y] = out);
@@ -121,5 +122,6 @@ if (typeof module !== 'undefined') {
   assert.strictEqual(yearInfo(2025)['2025-10-06'].hol, 'Tết Trung Thu');
   assert.strictEqual(yearInfo(2027)['2027-02-05'].hol, 'Giao thừa');
   assert.strictEqual(yearInfo(2027)['2027-09-02'].off, true);
+  assert.strictEqual(yearInfo(2027)['2027-02-06'].icon, '🧧');
   console.log('lunar ok');
 }
