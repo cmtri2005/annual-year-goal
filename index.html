@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Năm của mình</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Be+Vietnam+Pro:wght@400;600&display=swap">
+<style>
+:root{--bg:#f7f3ec;--fg:#2b2a28;--muted:#8a857c;--line:#e4ddd0;--card:rgba(255,255,255,.88);--accent:#c8553d;--wk:color-mix(in srgb,var(--accent) 9%,#fff)}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 "Be Vietnam Pro",system-ui,sans-serif;background:var(--bg) center/cover fixed;color:var(--fg)}
+h1,h2,h3,.mlabel{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;letter-spacing:.02em;margin:0}
+header{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:20px;color:var(--fg)}
+header h1{font-size:52px;line-height:1.05;text-transform:uppercase}
+header h1 input{font:inherit;width:2.4em;border:0;background:none;color:var(--accent);text-align:center;-moz-appearance:textfield}
+header h1 input::-webkit-inner-spin-button{display:none}
+.sub{margin:0;font-size:11px;font-weight:600;letter-spacing:.35em;text-transform:uppercase;opacity:.6}
+.tools{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:center;margin-top:12px}
+.tool{display:flex;gap:6px;align-items:center;font-size:13px}
+.sw{display:inline-flex;gap:5px;align-items:center}
+.sw button{width:22px;height:22px;border-radius:50%;padding:0;border:1px solid rgba(0,0,0,.18)}
+.sw button[aria-pressed=true],#fgAuto[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--fg)}
+.sw input,#fg{width:28px;height:22px;padding:0;border:1px solid rgba(0,0,0,.18);border-radius:6px;background:none;cursor:pointer}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:#2b2a28;border-radius:8px;padding:6px 12px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+input[type=text],input[type=password],input[type=date],select,textarea{font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;color:#2b2a28;width:100%}
+nav{display:flex;gap:4px;padding:0 20px}
+nav button{border-radius:8px 8px 0 0;border-bottom:0}
+nav button[aria-selected=true]{background:var(--fg);color:var(--bg)}
+main{color:#2b2a28;margin:0 20px 20px;background:var(--card);border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:16px;backdrop-filter:blur(6px)}
+.hint{color:var(--muted);font-size:12px;margin:0 0 10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.bar input[type=text]{flex:1;min-width:180px;width:auto}
+.bar select,.bar input[type=date],.goal input[type=date]{width:auto}
+
+/* lịch */
+#cal{overflow-x:auto}
+.grid{min-width:1100px}
+.row{display:grid;grid-template-columns:40px repeat(37,minmax(0,1fr));gap:2px;margin-bottom:6px}
+.row.head div{font-size:10px;text-align:center;color:var(--muted)}
+.mlabel{font-size:16px;align-self:center}
+.cell{min-height:58px;border:1px solid var(--line);border-radius:6px;padding:2px 3px;background:#fff;color:#2b2a28;cursor:pointer;user-select:none;overflow:hidden;position:relative}
+.cell.we{background:var(--wk)}
+.cell.today{outline:2px solid var(--accent)}
+.cell.sel{background:color-mix(in srgb,var(--accent) 30%,#fff)}
+.cell .n{font-size:10px;color:var(--muted)}
+.cell .e{float:right;font-size:14px;line-height:1.1}
+.cell .t{font-size:10px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cell .hol{font-size:9px;line-height:1.15;word-break:break-word;font-weight:600;color:var(--accent);margin-bottom:1px}
+.cell.off .n{color:#d03a2f;font-weight:600}
+.cell .g{font-size:9px;line-height:1.15;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.cell .g.done{text-decoration:line-through;opacity:.5}
+.cell .j{position:absolute;bottom:3px;right:3px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.seg{font-size:10px;color:#fff;border-radius:4px;padding:1px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+
+/* mục tiêu */
+progress{width:100%;height:10px;accent-color:var(--accent)}
+.goal{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.goal span{flex:1}
+.goal.done span{text-decoration:line-through;color:var(--muted)}
+.goal button{border:0;background:none;color:var(--muted);padding:0 6px}
+#goalList h3{margin:16px 0 4px;font-size:16px}
+.pri-high{color:#c8553d}.pri-mid{color:#d99a2b}.pri-low{color:#5b8c6a}
+
+/* vision board */
+#board{columns:220px;column-gap:12px}
+.vcard{break-inside:avoid;margin:0 0 12px;background:#fff;color:#2b2a28;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08);position:relative;cursor:pointer}
+.vcard img{display:block;width:100%}
+.vcard figcaption{padding:8px 10px}
+.vcard:not(:has(img)) figcaption{padding:24px 16px;font-size:18px;text-align:center;font-style:italic}
+.vcard button{position:absolute;top:6px;right:6px;padding:0 8px;border-radius:50%;opacity:0}
+.vcard:hover button{opacity:1}
+
+/* nhật ký */
+.jentry{padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.jentry h3{font-size:15px}
+.jentry p{margin:4px 0 0;white-space:pre-wrap}
+.jentry .jnote{color:var(--muted)}
+.mood{font-family:system-ui;font-size:12px;font-weight:400;color:var(--muted);margin-left:6px}
+
+/* dialog */
+dialog{border:0;border-radius:14px;padding:20px;width:min(520px,94vw);background:#fffdf9;color:#2b2a28}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog h2{margin-bottom:12px;font-size:20px}
+dialog label{display:block;font-size:12px;color:#8a857c;margin:10px 0 3px}
+dialog textarea{min-height:140px;resize:vertical}
+.stickers{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.stickers button{padding:2px 6px;font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.actions .left{margin-right:auto}
+[hidden]{display:none!important}
+.auth{display:none;max-width:360px;margin:10px auto 40px;background:var(--card);color:#2b2a28;border:1px solid var(--line);border-radius:14px;padding:20px}
+.auth{text-align:center}
+.gbtn{display:inline-flex;gap:10px;align-items:center;padding:10px 18px;border:1px solid #dadce0;border-radius:999px;background:#fff;color:#3c4043;font-weight:600;text-decoration:none}
+.gbtn:hover{background:#f7f8f8}
+.auth .err{color:#d03a2f;font-size:13px;min-height:1.2em;margin:10px 0 0}
+body.locked .auth{display:block}
+body.locked .tools,body.locked nav,body.locked main{display:none}
+
+@media print{
+  @page{size:landscape;margin:8mm}
+  body{background:none!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .tools,nav,.hint,section:not(#tab-cal){display:none!important}
+  header{color:#2b2a28}
+  main{border:0;margin:0;padding:0;background:none;backdrop-filter:none}
+  .grid{min-width:0}
+  .cell{min-height:44px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Lịch năm <input id="year" type="number" min="1900" max="2999" aria-label="Năm"></h1>
+  <p class="sub">Năm của mình · vision · nhật ký</p>
+  <div class="tools">
+    <span class="tool">Màu nền <span class="sw" id="swBg"></span></span>
+    <span class="tool">Màu nhấn <span class="sw" id="swAccent"></span></span>
+    <span class="tool">Màu chữ <button id="fgAuto">Tự động</button><input id="fg" type="color" title="Chọn màu chữ"></span>
+    <label class="btn">Ảnh nền<input id="bgImg" type="file" accept="image/*" hidden></label>
+    <button id="bgClear" title="Bỏ ảnh nền">✕</button>
+    <button id="print">In / PDF</button>
+    <button id="export">Sao lưu</button>
+    <label class="btn">Khôi phục<input id="import" type="file" accept="application/json" hidden></label>
+    <span class="tool" id="who"></span><button id="logout">Đăng xuất</button>
+    <span id="status" class="tool" hidden style="color:#d03a2f;font-weight:600">⚠ Chưa lưu được — đang thử lại…</span>
+  </div>
+</header>
+
+<div id="auth" class="auth">
+  <h2>Đăng nhập</h2>
+  <p class="hint" style="margin:8px 0 16px">Lịch, mục tiêu, vision board và nhật ký của bạn được lưu riêng theo tài khoản Google.</p>
+  <a class="gbtn" id="gLogin" href="/auth/google">
+    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.5 28.5c-.5-1.4-.8-2.9-.8-4.5s.3-3.1.8-4.5l-7.9-6.2C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>
+    Đăng nhập bằng Google
+  </a>
+  <p class="err" id="authErr"></p>
+</div>
+
+<nav role="tablist">
+  <button data-tab="cal" aria-selected="true">Lịch</button>
+  <button data-tab="goals">Mục tiêu</button>
+  <button data-tab="vision">Vision board</button>
+  <button data-tab="journal">Nhật ký</button>
+</nav>
+
+<main>
+  <section id="tab-cal">
+    <p class="hint">Bấm vào một ngày để dán sticker, ghi chú, viết nhật ký. Kéo chuột qua nhiều ngày để tạo timeline (điện thoại: tạo timeline trong ô ngày).</p>
+    <div id="cal"></div>
+  </section>
+
+  <section id="tab-goals" hidden>
+    <form id="goalForm" class="bar">
+      <input type="text" name="text" placeholder="Mục tiêu mới…" required pattern=".*\S.*">
+      <input type="date" name="due" title="Hạn chót (không bắt buộc) — sẽ hiện trên lịch">
+      <select name="pri"><option value="high">Ưu tiên cao</option><option value="mid" selected>Ưu tiên vừa</option><option value="low">Ưu tiên thấp</option></select>
+      <button class="primary">Thêm</button>
+    </form>
+    <progress id="goalProg" max="1" value="0"></progress>
+    <p class="hint" id="goalCount"></p>
+    <div id="goalList"></div>
+  </section>
+
+  <section id="tab-vision" hidden>
+    <div class="bar">
+      <label class="btn primary" style="background:var(--accent);color:#fff">+ Ảnh<input id="visionImg" type="file" accept="image/*" multiple hidden></label>
+      <button id="visionQuote">+ Câu truyền cảm hứng</button>
+      <span class="hint" style="margin:0">Bấm vào thẻ để sửa chú thích.</span>
+    </div>
+    <div id="board"></div>
+  </section>
+
+  <section id="tab-journal" hidden>
+    <div class="bar"><button class="primary" id="writeToday">Viết hôm nay</button></div>
+    <div id="jList"></div>
+  </section>
+</main>
+
+<dialog id="dayDlg">
+  <form method="dialog" id="dayForm">
+    <h2 id="dayTitle"></h2>
+    <label>Sticker</label>
+    <input type="text" name="emoji" maxlength="8" placeholder="Chọn hoặc gõ emoji">
+    <div class="stickers" id="stickers"></div>
+    <label>Ghi chú (hiện trên lịch)</label>
+    <input type="text" name="note" maxlength="80">
+    <label>Tâm trạng</label>
+    <select name="mood">
+      <option value="">—</option><option>😄 Tuyệt vời</option><option>🙂 Ổn</option><option>😐 Bình thường</option><option>😔 Buồn</option><option>😫 Mệt</option>
+    </select>
+    <label>Nhật ký</label>
+    <textarea name="journal" placeholder="Hôm nay thế nào?"></textarea>
+    <label>Timeline từ ngày này (tuỳ chọn)</label>
+    <div class="two"><input type="text" name="tlLabel" placeholder="Tên timeline"><input type="date" name="tlEnd" aria-label="Đến ngày"></div>
+    <div class="actions">
+      <button value="clear" formnovalidate class="left">Xoá ngày</button>
+      <button type="button" id="dayCancel">Huỷ</button>
+      <button value="save" class="primary">Lưu</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="tlDlg">
+  <form method="dialog" id="tlForm">
+    <h2>Timeline</h2>
+    <label>Tên</label><input type="text" name="label" required pattern=".*\S.*" maxlength="60">
+    <div class="two">
+      <div><label>Từ</label><input type="date" name="start" required></div>
+      <div><label>Đến</label><input type="date" name="end" required></div>
+    </div>
+    <label>Màu</label><input type="color" name="color">
+    <div class="actions">
+      <button value="del" formnovalidate class="left" id="tlDel">Xoá</button>
+      <button value="cancel" formnovalidate>Huỷ</button>
+      <button value="save" class="primary">Lưu</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="lunar.js"></script>
+<script>
+const now = new Date();
+const DEF = {
+  year: now.getFullYear() + (now.getMonth() === 11 ? 1 : 0), // tháng 12 thì mặc định năm sau
+  days: {}, timelines: [], goals: [], vision: [],
+  theme: { bg: '#f7f3ec', fg: 'auto', accent: '#c8553d', img: '' },
+};
+document.getElementById('year').value = DEF.year; // để tiêu đề đủ năm ngay cả trước khi đăng nhập
+const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+// Kiểm tra và bổ sung mặc định cho dữ liệu từ máy chủ hoặc file sao lưu (kể cả bản cũ).
+function normalize(d) {
+  if (!isObj(d)) throw new Error('bad');
+  const o = { ...structuredClone(DEF), ...d };
+  if (!isObj(o.days) || !['timelines', 'goals', 'vision'].every(k => Array.isArray(o[k])) || !Number.isInteger(o.year)) throw new Error('bad');
+  o.theme = { ...DEF.theme, ...(isObj(o.theme) ? o.theme : {}) };
+  return o;
+}
+let S, version = 0;
+
+const BG = ['#ffffff', '#f7f3ec', '#fff4d6', '#fbe4e8', '#e2f3e8', '#e3edf9', '#ece6f8', '#3a3a3a', '#1f1d1b'];
+const ACCENT = ['#c8553d', '#e07a9a', '#d99a2b', '#5b8c6a', '#2a9d8f', '#3d6fc8', '#8a5bc8', '#2b2a28'];
+const PALETTE = ['#c8553d', '#5b8c6a', '#3d6fc8', '#d99a2b', '#8a5bc8', '#2a9d8f', '#c83d7f'];
+const STICKERS = '⭐ ❤️ 🎂 🎉 ✈️ 📚 💪 💰 🏥 🎯 ☕ 🌱 🏃 🎵 📝 🍀'.split(' ');
+const WD = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2, '0');
+const key = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
+const todayKey = () => { const d = new Date(); return key(d.getFullYear(), d.getMonth(), d.getDate()); };
+const fmtDate = k => new Date(k + 'T00:00').toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const uid = () => Date.now() + Math.random();
+
+function h(tag, props = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'style') el.style.cssText = v;
+    else if (k.startsWith('data-')) el.setAttribute(k, v);
+    else el[k] = v;
+  }
+  el.append(...kids.flat().filter(x => x != null && x !== false && x !== ''));
+  return el;
+}
+
+/* ---------- Máy chủ ---------- */
+let me = '', myName = ''; // email & tên tài khoản Google đang đăng nhập
+const isLocked = () => document.body.classList.contains('locked');
+const lock = on => document.body.classList.toggle('locked', on);
+async function api(url, opts) {
+  const r = await fetch(url, opts);
+  if (r.status === 401) { lock(true); throw new Error('401'); } // hết phiên → hiện form đăng nhập
+  if (!r.ok && r.status !== 409) throw new Error(r.status);
+  return r;
+}
+async function pull() {
+  const r = await (await api('/api/data')).json();
+  version = r.version; me = r.email; myName = r.name || r.email;
+  S = normalize(r.data ?? { year: DEF.year });
+}
+
+// Hết phiên giữa chừng: cất thay đổi chưa lưu trước khi sang Google, quay về thì lưu tiếp.
+$('#gLogin').onclick = () => {
+  if (S && (pending || failed)) sessionStorage.setItem('unsaved', JSON.stringify({ me, version, S }));
+  pending = 0; failed = false; // đã cất, không cần cảnh báo rời trang
+};
+function restoreUnsaved() {
+  const u = JSON.parse(sessionStorage.getItem('unsaved') || 'null');
+  sessionStorage.removeItem('unsaved');
+  if (u && u.me === me) { S = normalize(u.S); version = u.version; save(); }
+}
+{ // lỗi đăng nhập Google trả về qua ?login_error=
+  const err = new URLSearchParams(location.search).get('login_error');
+  if (err) { $('#authErr').textContent = err; history.replaceState(null, '', '/'); }
+}
+$('#logout').onclick = async () => {
+  if ((pending || failed) && !confirm('Còn thay đổi chưa lưu. Vẫn đăng xuất?')) return;
+  failed = false; pending = 0;
+  await fetch('/api/logout', { method: 'POST' });
+  location.reload();
+};
+
+// Các lần lưu chạy lần lượt, mỗi lần gửi trạng thái mới nhất. Mất mạng thì tự thử lại.
+let queue = Promise.resolve(), pending = 0, failed = false, retry = null;
+function save() {
+  pending++;
+  queue = queue.then(async () => {
+    try {
+      if (isLocked()) return; // chờ đăng nhập lại; không gửi dữ liệu khi chưa biết là ai
+      const r = await api('/api/data', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ version, data: S }) });
+      const body = await r.json();
+      failed = false;
+      if (r.status === 409) {
+        version = body.version; S = normalize(body.data ?? { year: DEF.year }); render();
+        alert('Dữ liệu vừa được sửa ở tab/thiết bị khác — đã tải bản mới nhất. Thay đổi vừa rồi của bạn CHƯA được lưu, hãy làm lại.');
+      } else version = body.version;
+    } catch {
+      failed = true;
+      retry ??= setTimeout(() => { retry = null; save(); }, 5000);
+    } finally {
+      pending--;
+      $('#status').hidden = !failed;
+    }
+  });
+}
+function commit() { save(); render(); }
+addEventListener('beforeunload', ev => { if (pending || failed) ev.preventDefault(); });
+
+// Quay lại tab: lấy bản mới nhất (nếu thiết bị khác vừa sửa) và vẽ lại (cập nhật "hôm nay").
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden || isLocked() || pending || failed || document.querySelector('dialog[open]')) return;
+  try { await pull(); } catch {}
+  render();
+});
+
+// Thu nhỏ ảnh (File/Blob) thành JPEG rồi tải lên máy chủ, trả về URL.
+async function upload(file, max) {
+  const img = await createImageBitmap(file);
+  const s = Math.min(1, max / Math.max(img.width, img.height));
+  const c = Object.assign(document.createElement('canvas'), { width: img.width * s, height: img.height * s });
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.8));
+  const r = await api('/api/upload', { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
+  return (await r.json()).url;
+}
+
+/* ---------- Lịch ---------- */
+function renderCal() {
+  const y = S.year, tk = todayKey(), info = yearInfo(y), due = {};
+  for (const g of S.goals) if (g.due) (due[g.due] ??= []).push(g);
+  const head = h('div', { className: 'row head' }, h('div'), Array.from({ length: 37 }, (_, c) => h('div', { textContent: WD[c % 7] })));
+  const grid = h('div', { className: 'grid' }, head);
+  for (let m = 0; m < 12; m++) {
+    const off = (new Date(y, m, 1).getDay() + 6) % 7; // thứ 2 = cột đầu
+    const n = new Date(y, m + 1, 0).getDate();
+    const row = h('div', { className: 'row' }, h('div', { className: 'mlabel', textContent: 'T' + (m + 1) }));
+    for (let d = 1; d <= n; d++) {
+      const k = key(y, m, d), e = S.days[k] || {}, wd = (off + d - 1) % 7, li = info[k];
+      row.append(h('div', {
+        className: 'cell' + (wd > 4 ? ' we' : '') + (k === tk ? ' today' : '') + (li.off ? ' off' : ''),
+        style: `grid-column:${off + d + 1};grid-row:1`, 'data-k': k,
+        title: `${fmtDate(k)} · ${li.lunar} âm lịch${li.hol ? '\n' + li.hol : ''}`,
+      },
+        e.emoji && h('div', { className: 'e', textContent: e.emoji }),
+        h('div', { className: 'n', textContent: d }),
+        li.hol && h('div', { className: 'hol', textContent: li.hol }),
+        (due[k] || []).map(g => h('div', { className: 'g' + (g.done ? ' done' : ''), textContent: '🎯 ' + g.text })),
+        e.note && h('div', { className: 't', textContent: e.note }),
+        e.journal && h('div', { className: 'j', title: 'Có nhật ký' })));
+    }
+    const first = key(y, m, 1), last = key(y, m, n);
+    S.timelines.filter(t => t.start <= last && t.end >= first).forEach((t, i) => {
+      const s = t.start < first ? 1 : +t.start.slice(8), e = t.end > last ? n : +t.end.slice(8);
+      row.append(h('div', {
+        className: 'seg', textContent: t.label, title: `${t.label}: ${t.start} → ${t.end}`,
+        style: `grid-column:${off + s + 1}/${off + e + 2};grid-row:${i + 2};background:${t.color}`,
+        onclick: () => editTimeline(t),
+      }));
+    });
+    grid.append(row);
+  }
+  $('#cal').replaceChildren(grid);
+}
+
+let drag = null;
+function markDrag() {
+  const [s, e] = drag ? [drag.a, drag.b].sort() : [];
+  document.querySelectorAll('.cell').forEach(c => c.classList.toggle('sel', !!drag && c.dataset.k >= s && c.dataset.k <= e));
+}
+$('#cal').addEventListener('pointerdown', ev => {
+  const c = ev.target.closest('.cell');
+  if (!c || ev.button) return;
+  drag = { a: c.dataset.k, b: c.dataset.k };
+  markDrag();
+});
+document.addEventListener('pointermove', ev => {
+  if (!drag) return;
+  const c = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.cell');
+  if (c && c.dataset.k !== drag.b) { drag.b = c.dataset.k; markDrag(); }
+});
+document.addEventListener('pointerup', () => {
+  if (!drag) return;
+  const [s, e] = [drag.a, drag.b].sort();
+  drag = null; markDrag();
+  if (s === e) openDay(s);
+  else editTimeline({ start: s, end: e, label: '', color: PALETTE[S.timelines.length % PALETTE.length] });
+});
+document.addEventListener('pointercancel', () => { drag = null; markDrag(); }); // chạm rồi cuộn trên điện thoại
+
+/* ---------- Ô ngày ---------- */
+const dayDlg = $('#dayDlg'), dayForm = $('#dayForm');
+const dayFields = () => ['emoji', 'note', 'mood', 'journal', 'tlLabel', 'tlEnd'].map(n => dayForm[n].value).join('\u0001');
+let daySnap = '';
+const discardOk = () => dayFields() === daySnap || confirm('Bỏ những gì vừa viết?');
+dayDlg.oncancel = ev => { if (!discardOk()) ev.preventDefault(); }; // phím Esc
+$('#dayCancel').onclick = () => { if (discardOk()) dayDlg.close(); };
+dayForm.tlLabel.oninput = dayForm.tlEnd.oninput = () => {
+  dayForm.tlLabel.required = dayForm.tlEnd.required = !!(dayForm.tlLabel.value || dayForm.tlEnd.value);
+};
+$('#stickers').append(...STICKERS.map(s => h('button', { type: 'button', textContent: s, onclick: () => { dayForm.emoji.value = s; } })));
+
+function openDay(k) {
+  const e = S.days[k] || {}, f = dayForm;
+  const li = yearInfo(+k.slice(0, 4))[k];
+  $('#dayTitle').textContent = `${fmtDate(k)} · ${li.lunar} ÂL${li.hol ? ' · ' + li.hol : ''}`;
+  f.emoji.value = e.emoji || ''; f.note.value = e.note || ''; f.mood.value = e.mood || ''; f.journal.value = e.journal || '';
+  f.tlLabel.value = ''; f.tlEnd.value = ''; f.tlEnd.min = k; f.tlLabel.required = f.tlEnd.required = false;
+  daySnap = dayFields();
+  dayDlg.returnValue = '';
+  dayDlg.onclose = () => {
+    const r = dayDlg.returnValue;
+    if (r === 'clear') { if (!confirm('Xoá sticker, ghi chú và nhật ký của ngày này?')) return; delete S.days[k]; }
+    else if (r === 'save') {
+      const v = { emoji: f.emoji.value.trim(), note: f.note.value.trim(), mood: f.mood.value, journal: f.journal.value.trim() };
+      if (Object.values(v).some(Boolean)) S.days[k] = v; else delete S.days[k];
+      if (f.tlEnd.value && f.tlLabel.value.trim())
+        S.timelines.push({ id: uid(), start: k, end: f.tlEnd.value, label: f.tlLabel.value.trim(), color: PALETTE[S.timelines.length % PALETTE.length] });
+    } else return;
+    commit();
+  };
+  dayDlg.showModal();
+}
+
+/* ---------- Timeline ---------- */
+const tlDlg = $('#tlDlg'), tlForm = $('#tlForm');
+function editTimeline(t) {
+  const f = tlForm;
+  f.label.value = t.label; f.color.value = t.color; f.start.value = t.start; f.end.value = t.end;
+  $('#tlDel').hidden = !t.id;
+  tlDlg.returnValue = '';
+  tlDlg.onclose = () => {
+    const r = tlDlg.returnValue;
+    if (r === 'del') S.timelines = S.timelines.filter(x => x !== t);
+    else if (r === 'save') {
+      const [start, end] = [f.start.value, f.end.value].sort();
+      Object.assign(t, { label: f.label.value.trim(), color: f.color.value, start, end });
+      if (!t.id) { t.id = uid(); S.timelines.push(t); }
+    } else return;
+    commit();
+  };
+  tlDlg.showModal();
+}
+
+/* ---------- Mục tiêu ---------- */
+$('#goalForm').onsubmit = ev => {
+  ev.preventDefault();
+  const f = ev.target;
+  S.goals.push({ id: uid(), year: S.year, text: f.text.value.trim(), pri: f.pri.value, due: f.due.value, done: false });
+  f.text.value = ''; f.due.value = '';
+  commit();
+};
+function renderGoals() {
+  const gs = S.goals.filter(g => g.year === S.year), done = gs.filter(g => g.done).length;
+  const [min, max] = [S.year + '-01-01', S.year + '-12-31'];
+  Object.assign($('#goalForm').due, { min, max });
+  $('#goalProg').value = gs.length ? done / gs.length : 0;
+  $('#goalCount').textContent = `${done}/${gs.length} mục tiêu hoàn thành`;
+  const list = $('#goalList');
+  list.replaceChildren();
+  for (const [p, name] of [['high', 'Ưu tiên cao'], ['mid', 'Ưu tiên vừa'], ['low', 'Ưu tiên thấp']]) {
+    const items = gs.filter(g => g.pri === p);
+    if (!items.length) continue;
+    list.append(h('h3', { className: 'pri-' + p, textContent: name }), items.map(g =>
+      h('label', { className: 'goal' + (g.done ? ' done' : '') },
+        h('input', { type: 'checkbox', checked: g.done, onchange: ev => { g.done = ev.target.checked; commit(); } }),
+        h('span', { textContent: g.text }),
+        h('input', {
+          type: 'date', value: g.due || '', min, max, title: 'Hạn chót',
+          onchange: ev => {
+            const v = ev.target.value;
+            if (v && !v.startsWith(g.year + '-')) { alert(`Hạn chót phải nằm trong năm ${g.year}.`); ev.target.value = g.due || ''; return; }
+            g.due = v; commit();
+          },
+        }),
+        h('button', { type: 'button', textContent: '×', title: 'Xoá', onclick: ev => { ev.preventDefault(); if (confirm('Xoá mục tiêu này?')) { S.goals = S.goals.filter(x => x !== g); commit(); } } }))));
+  }
+}
+
+/* ---------- Vision board ---------- */
+$('#visionImg').onchange = async ev => {
+  const files = [...ev.target.files];
+  ev.target.value = '';
+  try { for (const file of files) S.vision.push({ id: uid(), year: S.year, img: await upload(file, 800), caption: '' }); }
+  catch { alert('Tải ảnh lên thất bại (mất kết nối máy chủ hoặc ảnh không đọc được).'); }
+  commit();
+};
+$('#visionQuote').onclick = () => {
+  const text = prompt('Câu truyền cảm hứng:');
+  if (text?.trim()) { S.vision.push({ id: uid(), year: S.year, img: '', caption: text.trim() }); commit(); }
+};
+function renderVision() {
+  $('#board').replaceChildren(...S.vision.filter(v => v.year === S.year).map(v =>
+    h('figure', {
+      className: 'vcard',
+      onclick: () => {
+        const c = prompt('Chú thích:', v.caption);
+        if (c === null) return;
+        v.caption = c.trim();
+        if (!v.caption && !v.img) S.vision = S.vision.filter(x => x !== v); // thẻ chữ mà rỗng thì xoá
+        commit();
+      },
+    },
+      v.img && h('img', { src: v.img, alt: v.caption }),
+      v.caption && h('figcaption', { textContent: v.caption }),
+      h('button', { textContent: '×', title: 'Xoá', onclick: ev => { ev.stopPropagation(); if (confirm('Xoá thẻ này?')) { S.vision = S.vision.filter(x => x !== v); commit(); } } }))));
+}
+
+/* ---------- Nhật ký ---------- */
+$('#writeToday').onclick = () => openDay(todayKey());
+function renderJournal() {
+  const ks = Object.keys(S.days).filter(k => k.startsWith(S.year + '-') && (S.days[k].journal || S.days[k].note)).sort().reverse();
+  $('#jList').replaceChildren(...(ks.length ? ks.map(k => {
+    const e = S.days[k];
+    return h('article', { className: 'jentry', onclick: () => openDay(k) },
+      h('h3', {}, `${e.emoji || ''} ${fmtDate(k)}`, e.mood && h('span', { className: 'mood', textContent: e.mood })),
+      e.note && h('p', { className: 'jnote', textContent: e.note }),
+      e.journal && h('p', { textContent: e.journal }));
+  }) : [h('p', { className: 'hint', textContent: 'Chưa có nhật ký nào trong năm này. Bấm một ngày trên lịch để viết.' })]));
+}
+
+/* ---------- Giao diện, sao lưu ---------- */
+// Chữ tối trên nền sáng, chữ trắng trên nền tối.
+const autoFg = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return r * .299 + g * .587 + b * .114 > 150 ? '#2b2a28' : '#ffffff'; };
+const fgOf = t => t.fg === 'auto' ? autoFg(t.bg) : t.fg;
+function applyTheme() {
+  const b = document.body.style, t = S.theme;
+  b.setProperty('--bg', t.bg); b.setProperty('--fg', fgOf(t)); b.setProperty('--accent', t.accent);
+  b.backgroundImage = t.img ? `url("${t.img}")` : '';
+}
+// Bấm mẫu màu hoặc chọn màu tuỳ ý; kéo trong bảng màu thì xem trước, đóng bảng mới lưu.
+function swatches(el, colors, prop) {
+  const cur = S.theme[prop];
+  el.replaceChildren(...colors.map(c => h('button', { type: 'button', title: c, style: `background:${c}`, ariaPressed: String(c === cur), onclick: () => { S.theme[prop] = c; commit(); } })),
+    h('input', { type: 'color', value: cur, title: 'Màu tuỳ chọn', oninput: ev => { S.theme[prop] = ev.target.value; applyTheme(); }, onchange: commit }));
+}
+function renderTools() {
+  swatches($('#swBg'), BG, 'bg');
+  swatches($('#swAccent'), ACCENT, 'accent');
+  $('#fgAuto').ariaPressed = String(S.theme.fg === 'auto');
+  $('#fg').value = fgOf(S.theme);
+  $('#year').value = S.year;
+  $('#who').textContent = '👤 ' + myName;
+  $('#who').title = me;
+}
+$('#fgAuto').onclick = () => { S.theme.fg = 'auto'; commit(); };
+$('#fg').oninput = ev => { S.theme.fg = ev.target.value; applyTheme(); };
+$('#fg').onchange = commit;
+$('#bgImg').onchange = async ev => {
+  const file = ev.target.files[0];
+  ev.target.value = '';
+  if (!file) return;
+  try { S.theme.img = await upload(file, 1600); commit(); } catch { alert('Tải ảnh nền thất bại.'); }
+};
+$('#bgClear').onclick = () => { S.theme.img = ''; commit(); };
+$('#year').onchange = ev => { const y = +ev.target.value; if (y >= 1900 && y <= 2999) { S.year = y; commit(); } };
+$('#print').onclick = () => { showTab('cal'); print(); };
+// File sao lưu chứa luôn ảnh (dạng data URL), để tự khôi phục được kể cả khi mất database.
+const blobToDataUrl = blob => new Promise((ok, fail) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = fail; fr.readAsDataURL(blob); });
+async function mapImages(data, fn) {
+  for (const v of data.vision) v.img = await fn(v.img);
+  data.theme.img = await fn(data.theme.img);
+  return data;
+}
+$('#export').onclick = async () => {
+  try {
+    const data = await mapImages(structuredClone(S), async src => src?.startsWith('/img/') ? blobToDataUrl(await (await api(src)).blob()) : src);
+    const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' })), download: `nam-cua-minh-${todayKey()}.json` });
+    a.click();
+    URL.revokeObjectURL(a.href);
+  } catch { alert('Sao lưu thất bại — kiểm tra kết nối rồi thử lại.'); }
+};
+$('#import').onchange = async ev => {
+  const file = ev.target.files[0];
+  ev.target.value = '';
+  if (!file) return;
+  let data;
+  try { data = normalize(JSON.parse(await file.text())); } catch { return alert('File sao lưu không hợp lệ.'); }
+  if (!confirm('Thay toàn bộ dữ liệu hiện tại bằng bản sao lưu này?')) return;
+  try { await mapImages(data, async src => src?.startsWith('data:') ? upload(await (await fetch(src)).blob(), 1600) : src); }
+  catch { return alert('Không tải được ảnh trong bản sao lưu lên máy chủ. Chưa khôi phục gì.'); }
+  S = data; commit();
+};
+
+function showTab(name) {
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
+  document.querySelectorAll('main section').forEach(s => { s.hidden = s.id !== 'tab-' + name; });
+}
+document.querySelectorAll('nav button').forEach(b => { b.onclick = () => showTab(b.dataset.tab); });
+
+function render() { applyTheme(); renderTools(); renderCal(); renderGoals(); renderVision(); renderJournal(); }
+pull().then(() => { restoreUnsaved(); render(); }, e => {
+  if (e.message === '401') return; // đã hiện form đăng nhập
+  document.body.replaceChildren(h('p', { style: 'padding:40px;font-size:16px', textContent: 'Không kết nối được máy chủ. Nếu vừa mở sau thời gian dài, máy chủ đang khởi động (~1 phút) — tải lại trang sau ít phút.' }));
+});
+</script>
+</body>
+</html>
